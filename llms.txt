@@ -6,12 +6,17 @@
 - [ORCID 0009-0009-9967-9925](https://orcid.org/0009-0009-9967-9925)
 - [Google Scholar](https://scholar.google.com/citations?user=PtV524cAAAAJ)
 - [Semantic Scholar](https://www.semanticscholar.org/author/2284868941)
+- [OpenReview](https://openreview.net/profile?id=~Rapha%C3%ABl_Mouravieff1)
+- [DBLP](https://dblp.org/pid/371/1079)
 - [HAL (IdHAL raphael-mouravieff)](https://hal.science/search/index/?q=authIdHal_s:raphael-mouravieff)
 - [GitHub](https://github.com/RaphaelMouravieff)
-- [LinkedIn](https://www.linkedin.com/in/rapha%C3%ABl-mouravieff/)
+- [LinkedIn](https://www.linkedin.com/in/raphael-mouravieff-ai-machine-learning/)
+
+## Research overview
+- [LLM agents over structured data](https://raphaelmouravieff.github.io/research/llm-agents-structured-data/): what the research covers (table QA, partial execution with SQL engines, structural encoding, agent-generated data, agent evaluation), with FAQ.
 
 ## Publications
-- [Learning Relational Decomposition of Queries for Question Answering from Tables](https://aclanthology.org/2024.acl-long.564/), ACL 2024
-- [Structural Deep Encoding for Table Question Answering](https://aclanthology.org/2025.findings-acl.121/), Findings of ACL 2025
-- [Deep Learning Approaches for Improving Generalization in Table Question-Answering](https://hal.science/tel-05880964), PhD thesis, 2025
+- [Learning Relational Decomposition of Queries for Question Answering from Tables](https://aclanthology.org/2024.acl-long.564/), ACL 2024 (arXiv 2402.13288, code: https://github.com/RaphaelMouravieff/Partial-Exec)
+- [Structural Deep Encoding for Table Question Answering](https://aclanthology.org/2025.findings-acl.121/), Findings of ACL 2025 (arXiv 2503.01457, code: https://github.com/RaphaelMouravieff/TabStruct)
+- [Deep Learning Approaches for Improving Generalization in Table Question-Answering](https://theses.fr/2025SORUS702), PhD thesis, Sorbonne Université, defended 1 December 2025, advisors Benjamin Piwowarski and Sylvain Lamprier (HAL tel-05880964)
 - [DQE: diverse data generation with agents for table question answering](https://talnarchives.atala.org/ateliers/2026/CORIA/30018.pdf), CORIA-TALN 2026
