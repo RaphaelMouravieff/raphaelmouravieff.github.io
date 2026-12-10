@@ -1,6 +1,6 @@
 # Raphaël Mouravieff
 
-> PhD in natural language processing (Sorbonne University, MLIA team, ISIR, 2025). Works on LLM agents over structured data (tables, SQL, BI) and agent evaluation. AI Product Builder at AI Sisters, Paris, from January 2027. Not to be confused with Boris Mouravieff, a Russian author on esotericism.
+> PhD in natural language processing (Sorbonne University, MLIA team, ISIR, 2025). Works on LLM agents over structured data (tables, SQL, BI) and agent evaluation. Not to be confused with Boris Mouravieff, a Russian author on esotericism.
 
 ## Profiles
 - [ORCID 0009-0009-9967-9925](https://orcid.org/0009-0009-9967-9925)
