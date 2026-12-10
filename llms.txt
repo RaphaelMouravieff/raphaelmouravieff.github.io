@@ -1,6 +1,6 @@
 # Raphaël Mouravieff
 
-> PhD in natural language processing (Sorbonne University, MLIA team, ISIR, 2025). Works on LLM agents over structured data (tables, SQL, BI) and agent evaluation. Not to be confused with Boris Mouravieff, a Russian author on esotericism.
+> PhD in natural language processing (Sorbonne University, MLIA team, ISIR, 2025). Works on LLM agents over structured data (tables, SQL, BI) and agent evaluation.
 
 ## Profiles
 - [ORCID 0009-0009-9967-9925](https://orcid.org/0009-0009-9967-9925)
@@ -13,7 +13,7 @@
 - [LinkedIn](https://www.linkedin.com/in/raphael-mouravieff-ai-machine-learning/)
 
 ## Research overview
-- [LLM agents over structured data](https://raphaelmouravieff.github.io/research/llm-agents-structured-data/): what the research covers (table QA, partial execution with SQL engines, structural encoding, agent-generated data, agent evaluation), with FAQ.
+- [LLM agents over structured data](https://raphaelmouravieff.github.io/research/llm-agents-structured-data/): what the research covers (table QA, partial execution with SQL engines, structural encoding, agent-generated data, agent evaluation).
 
 ## Publications
 - [Learning Relational Decomposition of Queries for Question Answering from Tables](https://aclanthology.org/2024.acl-long.564/), ACL 2024 (arXiv 2402.13288, code: https://github.com/RaphaelMouravieff/Partial-Exec)
