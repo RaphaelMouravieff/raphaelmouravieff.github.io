@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM agents over structured data: research overview · Raphaël Mouravieff</title>
+<meta name="description" content="An overview of Raphaël Mouravieff's research on LLM agents that answer questions over tables and databases: query decomposition, partial execution with SQL engines, structural table encoding, agent-generated training data, and agent evaluation.">
+<meta name="author" content="Raphaël Mouravieff">
+<link rel="canonical" href="https://raphaelmouravieff.github.io/research/llm-agents-structured-data/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM agents over structured data: research overview">
+<meta property="og:url" content="https://raphaelmouravieff.github.io/research/llm-agents-structured-data/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://raphaelmouravieff.github.io/research/llm-agents-structured-data/#article",
+      "headline": "LLM agents over structured data: research overview",
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "author": { "@id": "https://raphaelmouravieff.github.io/#person" },
+      "isPartOf": { "@id": "https://raphaelmouravieff.github.io/#website" },
+      "about": ["Table question answering", "Text-to-SQL", "LLM agents", "Agent evaluation"],
+      "citation": [
+        { "@id": "https://raphaelmouravieff.github.io/#acl2024" },
+        { "@id": "https://raphaelmouravieff.github.io/#findings2025" },
+        { "@id": "https://raphaelmouravieff.github.io/#thesis" },
+        { "@id": "https://raphaelmouravieff.github.io/#dqe2026" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Who is Raphaël Mouravieff?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Raphaël Mouravieff is an applied scientist based in Paris. He holds a PhD in natural language processing from Sorbonne University (MLIA team, ISIR, 2025), supervised by Benjamin Piwowarski and Sylvain Lamprier, and works on LLM agents over structured data and agent evaluation. He is not the Russian author Boris Mouravieff (1890-1966)." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is table question answering?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Table question answering is the task of answering a natural-language question using the content of one or more tables, such as a spreadsheet or a database. It requires locating the relevant cells and often computing over them: filtering, counting, comparing or aggregating." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do language models struggle with tables?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Language models read tables as flat sequences of tokens, which loses part of the row and column structure, and they are unreliable at exact computation. Mouravieff's thesis shows that models also generalize poorly when the structure or format of tables changes slightly between training and use." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is partial execution in table question answering?",
+          "acceptedAnswer": { "@type": "Answer", "text": "In 'Learning Relational Decomposition of Queries for Question Answering from Tables' (ACL 2024), Mouravieff, Piwowarski and Lamprier decompose a question into relational operations, let an external SQL engine execute the parts that need exact computation, and let the language model handle the rest. This combines the flexibility of a language model with the reliability of a database engine." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root { --ink:#1b1b1b; --muted:#5f5f5f; --rule:#e3e3e3; --link:#1f4e8c; }
+  body { margin:0; font: 16px/1.65 Georgia, "Times New Roman", serif; color:var(--ink); background:#fff; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { font-size: 28px; margin: 0 0 6px; font-weight: normal; }
+  .byline { color: var(--muted); font: 14px system-ui, sans-serif; margin: 0 0 28px; }
+  h2 { font-size: 20px; font-weight: normal; margin: 36px 0 10px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  p, li { margin: 0 0 12px; }
+  .refs { font-size: 14px; color: var(--muted); }
+  footer { margin-top: 56px; color: var(--muted); font: 13px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+  <p class="byline"><a href="/">Raphaël Mouravieff</a> · research overview · December 2026</p>
+  <h1>LLM agents over structured data</h1>
+  <p>A large part of the data companies care about lives in tables: spreadsheets, relational databases, BI models. Asking questions of that data in plain language is one of the most requested uses of large language models, and one of the places where they fail in the least visible ways. My research, from my PhD at Sorbonne University to my current applied work, is about making these systems reliable: how they read tables, when they should delegate computation to a tool, how to train them on varied data, and how to evaluate them.</p>
+
+  <h2>1. Why tables are hard for language models</h2>
+  <p>A language model reads a table as a flat sequence of tokens. Part of the row and column structure is lost, exact arithmetic is unreliable, and small changes in table layout can change the answer. In my thesis, <a href="https://theses.fr/2025SORUS702"><em>Deep Learning Approaches for Improving Generalization in Table Question-Answering</em></a> (Sorbonne University, 2025), I define what generalization means for table reasoning and show that even large models generalize poorly across table formats and structures. The thesis then studies three levers: representation, generation, and data.</p>
+
+  <h2>2. Delegating computation: query decomposition and partial execution</h2>
+  <p>Rather than asking the model to compute everything in its head, the question can be decomposed into relational operations. An external engine (SQL) executes the parts that need exact computation, and the model handles the rest. This is the approach of <a href="https://aclanthology.org/2024.acl-long.564/">Learning Relational Decomposition of Queries for Question Answering from Tables</a> (ACL 2024, with Benjamin Piwowarski and Sylvain Lamprier; <a href="https://github.com/RaphaelMouravieff/Partial-Exec">code</a>). It is an early instance of what is now called a tool-using agent: the model plans, calls a tool, and composes the result.</p>
+
+  <h2>3. Representing tables: structural encoding</h2>
+  <p>The second lever is how the table enters the model. <a href="https://aclanthology.org/2025.findings-acl.121/">Structural Deep Encoding for Table Question Answering</a> (Findings of ACL 2025; <a href="https://arxiv.org/abs/2503.01457">arXiv</a>, <a href="https://github.com/RaphaelMouravieff/TabStruct">code</a>) studies encodings that keep row and column structure, in particular through sparse attention restricted to structurally related cells. A companion workshop paper, <em>Sparse Attention for Tabular QA: A Must-Have for Robust Table Encoding</em>, focuses on robustness.</p>
+
+  <h2>4. Training data generated by agents</h2>
+  <p>Generalization also depends on the diversity of training questions. <a href="https://talnarchives.atala.org/ateliers/2026/CORIA/30018.pdf">Deep Query Explorer (DQE)</a> (CORIA-TALN 2026) uses LLM agents to explore tables and generate large, varied question-answer datasets for training and evaluating table QA systems.</p>
+
+  <h2>5. From research to production: evaluating agents</h2>
+  <p>In applied settings, such as self-service BI where business users query a data warehouse in natural language, the same questions come back in a new form: which tools the agent should have (text-to-SQL, semantic views, memory), and how to know it answers correctly before it reaches users. My current work focuses on agent evaluation: reference test sets, retrieval quality, grounding, and answer correctness, measured per question type rather than as a single score.</p>
+
+  <h2>Frequently asked questions</h2>
+  <p><strong>What is table question answering?</strong> The task of answering a natural-language question from the content of one or more tables, which often requires filtering, counting, comparing or aggregating cells.</p>
+  <p><strong>Should an LLM compute answers itself or generate SQL?</strong> Neither alone is enough in general. My ACL 2024 paper argues for a middle path: decompose the question, let the engine execute what must be exact, and let the model handle what needs language understanding.</p>
+  <p><strong>Who is behind this page?</strong> Raphaël Mouravieff, PhD in NLP (Sorbonne University, MLIA team, ISIR, 2025), applied scientist in Paris. Not to be confused with Boris Mouravieff, the Russian author on esotericism (1890-1966).</p>
+
+  <h2>References</h2>
+  <ul class="refs">
+    <li>R. Mouravieff, B. Piwowarski, S. Lamprier. Learning Relational Decomposition of Queries for Question Answering from Tables. ACL 2024. <a href="https://doi.org/10.18653/v1/2024.acl-long.564">doi:10.18653/v1/2024.acl-long.564</a></li>
+    <li>R. Mouravieff, B. Piwowarski, S. Lamprier. Structural Deep Encoding for Table Question Answering. Findings of ACL 2025. <a href="https://doi.org/10.18653/v1/2025.findings-acl.121">doi:10.18653/v1/2025.findings-acl.121</a></li>
+    <li>R. Mouravieff. Deep Learning Approaches for Improving Generalization in Table Question-Answering. PhD thesis, Sorbonne Université, 2025. <a href="https://theses.fr/2025SORUS702">theses.fr</a> · <a href="https://hal.science/tel-05880964">HAL</a></li>
+    <li>R. Mouravieff et al. Deep Query Explorer (DQE). CORIA-TALN 2026.</li>
+  </ul>
+  <footer><a href="/">Home</a> · <a href="https://orcid.org/0009-0009-9967-9925">ORCID</a> · <a href="https://scholar.google.com/citations?user=PtV524cAAAAJ">Google Scholar</a> · Last updated December 2026.</footer>
+</main>
+</body>
+</html>
