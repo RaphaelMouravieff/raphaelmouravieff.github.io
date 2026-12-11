@@ -1,0 +1,20 @@
+---
+import { CONTACTS } from '../data/site';
+interface Props { lang?: 'en' | 'fr' }
+const { lang = 'en' } = Astro.props;
+---
+<footer class="site-footer">
+  <span>Paris, <span class="clock" data-clock>--:--</span></span>
+  <ul>
+    {CONTACTS.map((c) => <li><a href={c.href} rel={c.href.startsWith('http') ? 'me' : undefined}>{c.label}</a></li>)}
+  </ul>
+</footer>
+<script>
+  const el = document.querySelector<HTMLElement>('[data-clock]');
+  if (el) {
+    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
+    const tick = () => { el.textContent = fmt.format(new Date()); };
+    tick();
+    setInterval(tick, 15_000);
+  }
+</script>

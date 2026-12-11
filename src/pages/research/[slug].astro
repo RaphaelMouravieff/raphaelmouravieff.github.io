@@ -1,0 +1,19 @@
+---
+import { getCollection, render } from 'astro:content';
+import Post from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('research', (p) => !p.data.draft);
+  return pages.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const words = (entry.body ?? '').split(/\s+/).filter(Boolean).length;
+---
+<Post
+  title={d.title} description={d.description} date={d.date} lang="en" kicker="Research overview"
+  url={`/research/${d.slug}/`} tags={d.tags} about={d.about} headings={headings} words={words} schemaType="TechArticle"
+>
+  <Content />
+</Post>
