@@ -15,6 +15,9 @@
 ## Research overview
 - [LLM agents over structured data](https://raphaelmouravieff.github.io/research/llm-agents-structured-data/): what the research covers (table QA, partial execution with SQL engines, structural encoding, agent-generated data, agent evaluation).
 
+## Articles (French)
+- [100 % sans rien résoudre : peut-on encore croire les benchmarks d'agents IA ?](https://raphaelmouravieff.github.io/posts/benchmarks-agents-ia-fiables/) (December 2026): agent benchmarks such as SWE-bench, WebArena or GAIA can be scored near 100 % without solving tasks; summary of the Berkeley RDI, ABC checklist, Epoch AI and OpenAI audits, and five questions to check before trusting a score.
+
 ## Publications
 - [Learning Relational Decomposition of Queries for Question Answering from Tables](https://aclanthology.org/2024.acl-long.564/), ACL 2024 (arXiv 2402.13288, code: https://github.com/RaphaelMouravieff/Partial-Exec)
 - [Structural Deep Encoding for Table Question Answering](https://aclanthology.org/2025.findings-acl.121/), Findings of ACL 2025 (arXiv 2503.01457, code: https://github.com/RaphaelMouravieff/TabStruct)
