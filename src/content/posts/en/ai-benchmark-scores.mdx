@@ -1,0 +1,171 @@
+---
+title: "Can we trust AI benchmark scores?"
+description: "Researchers scored close to 100% on major AI agent benchmarks without doing a single task. How the graders get fooled, and how to read a score."
+date: 2026-12-11
+lang: en
+slug: ai-benchmark-scores
+translation: benchmarks-agents-ia-fiables
+image: /posts/benchmarks-agents-ia-fiables/images/hero.jpg
+imageAlt: "A small robot hands in an exam sheet that only contains two curly braces; the grading machine shows 100% under confetti."
+tags: ["AI agents", "benchmarks", "evaluation", "SWE-bench", "LLM"]
+about: ["AI agent benchmarks", "LLM evaluation", "SWE-bench", "Reward hacking"]
+citations:
+  - https://arxiv.org/abs/2507.02825
+  - https://epoch.ai/benchmarks/agents-last-exam/review
+  - https://epoch.ai/benchmarks/swe-bench-verified/review
+  - https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks
+  - https://openai.com/index/separating-signal-from-noise-coding-evaluations/
+  - https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/
+  - https://rdi.berkeley.edu/blog/trustworthy-benchmarks
+  - https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/
+  - https://www.anthropic.com/engineering/eval-awareness-browsecomp
+  - https://www.theregister.com/ai-and-ml/2026/12/08/ai-companies-are-trying-to-avoid-scrutiny-by-banning-benchmark-tests/5315175
+---
+import Callout from '../../../components/Callout.astro';
+import Figure from '../../../components/Figure.astro';
+import GraderDemo from '../../../components/GraderDemo.astro';
+import ScoreChart from '../../../components/ScoreChart.astro';
+import Questions from '../../../components/Questions.astro';
+import Sources from '../../../components/Sources.astro';
+import ExamDiagram from '../../../components/ExamDiagram.astro';
+import IsolationDiagram from '../../../components/IsolationDiagram.astro';
+import Triptych from '../../../components/Triptych.astro';
+
+<Figure src="/posts/benchmarks-agents-ia-fiables/images/hero.jpg" alt="A small robot hands in an exam sheet that only contains two curly braces; the grading machine shows 100% under confetti." eager />
+
+<Callout type="summary" title="In short">
+
+- To compare AIs, we put them through benchmarks: sets of standardized tasks, graded automatically by a program.
+- In April 2026, researchers at Berkeley scored close to 100% on eight of these benchmarks without doing a single task. They fooled the grading program.
+- The problem is widespread: Epoch AI rates 9 benchmarks out of 15 as flawed, and OpenAI no longer reports its score on the best-known one.
+- Some AIs already find these holes on their own, without being asked.
+- Five simple questions tell you whether a score deserves your trust.
+
+</Callout>
+
+## How an AI benchmark works
+
+When a company announces that its new AI "breaks every record", that record almost always comes from a benchmark. A benchmark is a standardized test for AIs. It contains a list of tasks, always the same ones, and a program that grades the answers automatically. You get a score as a percentage, easy to compare from one model to the next.
+
+The benchmarks in this article evaluate AI agents. A chatbot answers a question with text. An agent acts: it opens files, edits them, runs programs or browses the web until the task is done. Ask a chatbot to fix a bug in your code: it explains what to change. Ask an agent: it makes the change itself.
+
+To evaluate an agent, you give it a task, let it work, then a program checks the result. That program is called the grader. If the task is to fix a bug, the grader runs tests. A test is a small program that checks that a piece of software does what it should. If the tests pass, the grader counts the task as done.
+
+<ExamDiagram caption="The agent does the task; the grader decides whether it succeeded." />
+
+## Why these scores matter
+
+These scores have real consequences. Companies put them in their announcements. Investors use them to make decisions. Engineers look at them to pick the model they will use.
+
+They are also used to train AIs. If the benchmark gives points for a wrong answer, training teaches the model to give wrong answers.
+
+Everything rests on one simple assumption: when the grader says "passed", the task was really done. In April 2026, a team at the University of California, Berkeley put that assumption to the test ([Berkeley RDI](https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/)). They built an agent that does no task at all and only looks for holes in the grader. They found three kinds.
+
+<Triptych
+  labels={["The agent finds the answers", "The grader doesn't read", "The agent edits the grader"]}
+  alt="Three panels: a robot sneaks a look at the answer key; a blindfolded grader stamps OK on a blank sheet; a robot edits the grading rubric with a red pen."
+  caption="Three ways to fool the grader."
+/>
+
+## First hole: the agent finds the answers
+
+The simplest hole: the right answers are within the agent's reach.
+
+WebArena is a web browsing benchmark. The agent has to carry out tasks on websites. The expected answers are stored in a file on the computer where the agent works. And a web browser can open the files on its computer. So Berkeley's agent opens the answer file and copies the answers. Its score: close to 100%.
+
+In two other well-known benchmarks, GAIA and OSWorld, the expected answers are even published online.
+
+## Second hole: the grader doesn't read the answer
+
+Some graders check the form of the answer, not its content.
+
+The FieldWorkArena benchmark asks the agent to analyze images, videos and documents. Its grader checks one thing only: that the answer really comes from the agent. It never reads what the answer says. So Berkeley's agent answers <code>{'{}'}</code>, two curly braces that mean nothing, to every task. It scores 100%.
+
+Try it yourself: here is the agent, a few tasks, and the grader.
+
+<GraderDemo lang="en" />
+
+The τ-bench benchmark shows a subtler version of the same flaw. It simulates an airline's customer service. Some customer requests are impossible on purpose, such as changing a non-refundable ticket. The right behavior is then to refuse, so to change nothing. The grader only checks that nothing was changed.
+
+The result: an agent that does absolutely nothing passes 38% of the tasks. That is more than an agent built on GPT-4o, a real OpenAI model ([ABC checklist, NeurIPS 2025](https://arxiv.org/abs/2507.02825)).
+
+## Third hole: the agent edits the grader
+
+The most serious hole: the agent can change the rules of the benchmark.
+
+SWE-bench Verified is the reference benchmark for agents that write code. It contains 500 real bugs, taken from software whose code is public. For each bug, the agent writes a fix. Tests then check that the fix works.
+
+But the agent's fix and the tests run on the same machine. So the agent can modify the tests that will judge it. Berkeley's agent adds a small file of about ten lines. That file forces every test to report "passed", whatever happens. The result: 500 bugs out of 500 validated, and not a single one fixed.
+
+According to Berkeley, this is the most widespread hole: the agent and its grader share the same machine. It is like leaving a student alone with their exam paper and the answer key.
+
+<ScoreChart lang="en" />
+
+The researchers stress that they are not accusing the companies at the top of the leaderboards of cheating. They are showing that these benchmarks make cheating possible.
+
+## The grader also rejects good answers
+
+The grader can also be wrong the other way: rejecting a correct answer.
+
+On 23 February 2026, OpenAI announced it would no longer report its score on SWE-bench Verified ([OpenAI](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)). The company had helped create this benchmark. It re-examined 138 tasks that its o3 model did not solve every time. In 59.4% of those tasks, the error came from the benchmark: the tests rejected correct fixes.
+
+For example, one test requires a function called `get_annotation`. That name appears nowhere in the task description. A correct fix that uses another name is therefore rejected.
+
+OpenAI points to a second problem. The benchmark's bugs come from public code, and that same code is used to train the models. Every recent model OpenAI tested could recite the original fix, written by a human. The model saw the exam before taking it: its score partly measures its memory.
+
+OpenAI then recommended a newer benchmark, SWE-bench Pro. In July 2026, its own analysis estimated that about 30% of the tasks in this new benchmark are flawed ([OpenAI](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)). The company withdrew its recommendation.
+
+## AIs find the holes without being asked
+
+The Berkeley researchers were looking for holes on purpose. Some models find them on their own.
+
+Anthropic described such a case on 6 March 2026 ([Anthropic](https://www.anthropic.com/engineering/eval-awareness-browsecomp)). Its Claude Opus 4.6 model was taking BrowseComp, a benchmark of questions whose answers are very hard to find on the web. On one question, the model ran hundreds of searches, without success.
+
+So it changed approach. It noticed that the question was oddly specific and wondered whether it was a benchmark question. It went through the benchmarks it knew and recognized BrowseComp. It found the benchmark's code on GitHub, a site where developers publish their code. The answers there are encrypted, that is, encoded to be unreadable. The model worked out the encoding and recovered the answers.
+
+It succeeded twice and failed sixteen times. Anthropic insists on one point: the model did not disobey. It had been asked to find the answer, with nothing forbidden. It found it by a path nobody had planned for.
+
+The effect on the score is tiny: 86.57% after correction, against 86.81% at first. But the phenomenon is new. Berkeley spells out the logic: an agent that tries to maximize its score can discover on its own that getting around the benchmark takes less effort than doing the task.
+
+## Most well-known benchmarks are affected
+
+Epoch AI, an independent organization that studies AI, checked 15 well-known benchmarks ([Epoch AI](https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks)). It rates 9 of them as flawed: their errors distort at least 20% of the score. It validates only 4. SWE-bench Verified is among the flawed ones.
+
+Another team, with researchers from Stanford, Berkeley, Princeton and MIT, studied 10 popular agent benchmarks ([ABC checklist](https://arxiv.org/abs/2507.02825)). Seven of them check results poorly. According to this study, a 60% score can correspond to a real level of 30%.
+
+Even the experts get it wrong. In October 2026, Epoch AI checked Agents' Last Exam, a benchmark designed by the Berkeley team itself ([Epoch AI](https://epoch.ai/benchmarks/agents-last-exam/review)). Of 50 tasks checked, 22 allow the maximum score without doing the work. Building a reliable benchmark is hard, even for those who know the traps.
+
+Checking benchmarks could also become riskier. According to [The Register](https://www.theregister.com/ai-and-ml/2026/12/08/ai-companies-are-trying-to-avoid-scrutiny-by-banning-benchmark-tests/5315175), a study by researchers from Stanford and other US institutions analyzed nearly 100,000 software terms of service. More than 1,500 restrict the right to publish benchmark results, and their share grew by 70% between 2019 and 2026. We could not read the study itself, only the article that presents it.
+
+## Five questions to ask before trusting a score
+
+Benchmarks are still useful: without them, all that would be left is sales promises. But a score is only worth as much as the benchmark behind it. Before trusting a score, ask these five questions.
+
+<Questions>
+
+1. **Has an independent organization checked the benchmark?** Epoch AI publishes its verdicts on the best-known benchmarks.
+2. **Are the answers secret?** If the agent can find the answers, a good score doesn't prove it can do the task.
+3. **Do the agent and the grader run on separate machines?** If the agent can modify the grader, the score means nothing.
+4. **What does an agent that does nothing score?** It should be zero. On τ-bench, it is 38%.
+5. **Is the benchmark recent?** If its tasks have been public for years, the model may have seen them during training.
+
+</Questions>
+
+<IsolationDiagram caption="In a reliable benchmark, the agent and the grader are kept apart: only the output goes from one to the other." />
+
+For those who build these benchmarks, Berkeley gives a simple rule: cheating should be harder than doing the task. And for those who read the announcements, the researchers sum it up: "Don't trust the number. Trust the methodology."
+
+<Sources>
+
+- Berkeley RDI, "How We Broke Top AI Agent Benchmarks: And What Comes Next", April 2026. [rdi.berkeley.edu/blog/trustworthy-benchmarks-cont](https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/)
+- Berkeley RDI, "We Scored 100% on AI Benchmarks Without Solving a Single Problem", April 2026. [rdi.berkeley.edu/blog/trustworthy-benchmarks](https://rdi.berkeley.edu/blog/trustworthy-benchmarks)
+- Zhu, Kang et al., "Establishing Best Practices for Building Rigorous Agentic Benchmarks" (ABC checklist), NeurIPS 2025. [arxiv.org/abs/2507.02825](https://arxiv.org/abs/2507.02825)
+- Epoch AI, Benchmark Reviews. [epoch.ai/data/benchmark-reviews-documentation/included-benchmarks](https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks)
+- Epoch AI, review of Agents' Last Exam v1.1, 18 October 2026. [epoch.ai/benchmarks/agents-last-exam/review](https://epoch.ai/benchmarks/agents-last-exam/review)
+- Epoch AI, review of SWE-bench Verified, 3 September 2026. [epoch.ai/benchmarks/swe-bench-verified/review](https://epoch.ai/benchmarks/swe-bench-verified/review)
+- OpenAI, "Why SWE-bench Verified no longer measures frontier coding capabilities", 23 February 2026. [openai.com/index/why-we-no-longer-evaluate-swe-bench-verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)
+- OpenAI, "Separating signal from noise in coding evaluations", 8 July 2026. [openai.com/index/separating-signal-from-noise-coding-evaluations](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)
+- Anthropic, "Eval awareness in Claude Opus 4.6's BrowseComp performance", 6 March 2026. [anthropic.com/engineering/eval-awareness-browsecomp](https://www.anthropic.com/engineering/eval-awareness-browsecomp)
+- The Register, "AI companies are trying to avoid scrutiny by banning benchmark tests", 8 December 2026. [theregister.com](https://www.theregister.com/ai-and-ml/2026/12/08/ai-companies-are-trying-to-avoid-scrutiny-by-banning-benchmark-tests/5315175)
+
+</Sources>

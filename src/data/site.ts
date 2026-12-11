@@ -36,8 +36,8 @@ export const SELECTED_WORK = [
   },
   {
     tag: 'audit',
-    title: 'Can we still trust AI agent benchmarks?',
-    href: '/posts/agent-benchmarks-100-percent/',
+    title: 'Can we trust AI benchmark scores?',
+    href: '/posts/ai-benchmark-scores/',
     blurb: 'What independent audits found when they tried to break the best-known agent benchmarks.',
   },
   {
