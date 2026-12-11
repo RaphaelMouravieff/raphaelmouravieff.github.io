@@ -1,6 +1,6 @@
 ---
 title: "Peut-on croire les scores des benchmarks d'IA ?"
-description: "Des chercheurs ont obtenu près de 100 % aux grands benchmarks d'agents IA sans faire une seule tâche. Comment ils se trompent, et comment lire un score."
+description: "À Berkeley, des chercheurs ont obtenu près de 100 % à huit benchmarks d'agents IA sans résoudre une tâche, en trompant le correcteur. Que valent ces scores ?"
 date: 2026-12-11
 lang: fr
 slug: benchmarks-agents-ia-fiables
@@ -28,6 +28,8 @@ import ScoreChart from '../../../components/ScoreChart.astro';
 import Questions from '../../../components/Questions.astro';
 import Sources from '../../../components/Sources.astro';
 
+*Des chercheurs de Berkeley ont obtenu près de 100 % à huit benchmarks d'agents IA très utilisés sans résoudre une seule tâche. Ils ont trompé le correcteur, le programme chargé de vérifier le travail de l'agent. Or ces scores servent à choisir les modèles, à convaincre les investisseurs et à entraîner les IA.*
+
 <Figure src="/posts/benchmarks-agents-ia-fiables/images/hero.jpg" alt="Un petit robot tend une copie qui ne contient que deux accolades ; la machine à corriger affiche 100 % sous les confettis." eager />
 
 <Callout type="summary" title="En bref">
@@ -40,97 +42,97 @@ import Sources from '../../../components/Sources.astro';
 
 </Callout>
 
-## Comment fonctionne un benchmark d'IA
+## Un benchmark sert à comparer les IA sur les mêmes tâches
 
-Quand une entreprise annonce que sa nouvelle IA « bat tous les records », ce record vient presque toujours d'un benchmark. Un benchmark est un test standardisé pour les IA. Il contient une liste de tâches, toujours les mêmes, et un programme qui corrige les réponses automatiquement. On obtient un score en pourcentage, facile à comparer d'un modèle à l'autre.
+Quand une entreprise annonce que sa nouvelle IA « bat tous les records », elle s'appuie presque toujours sur un benchmark. Un benchmark soumet les IA à une série de tâches, toujours les mêmes, puis un programme corrige automatiquement leurs réponses. Le résultat prend la forme d'un score en pourcentage, qui permet de comparer facilement les modèles.
 
-Les benchmarks dont parle cet article évaluent des agents IA. Un chatbot répond à une question par du texte. Un agent agit : il ouvre des fichiers, les modifie, lance des programmes ou navigue sur le web jusqu'à terminer la tâche. Demandez à un chatbot de corriger un bug dans votre code : il vous explique quoi changer. Demandez-le à un agent : il fait la modification lui-même.
+Les benchmarks dont il est question ici évaluent des agents IA. Là où un chatbot répond par du texte, un agent agit : il ouvre des fichiers, les modifie, lance des programmes ou navigue sur le web jusqu'à terminer la tâche. Si vous demandez à un chatbot de corriger un bug dans votre code, il vous explique quoi changer. Un agent, lui, fait la modification.
 
-Pour évaluer un agent, on lui confie une tâche, on le laisse travailler, puis un programme vérifie le résultat. Ce programme s'appelle le correcteur. Si la tâche consiste à corriger un bug, le correcteur lance des tests. Un test est un petit programme qui vérifie qu'un logiciel fait ce qu'on attend de lui. Si les tests passent, le correcteur compte la tâche comme réussie.
+Pour évaluer un agent, on lui confie une tâche, on le laisse travailler, puis un programme appelé « correcteur » vérifie le résultat. Si l'agent devait corriger un bug, le correcteur lance des tests. Un test est un petit programme qui vérifie qu'un logiciel fait bien ce qu'on attend de lui. Si les tests réussissent, le correcteur considère que l'agent a accompli sa tâche.
 
 <Figure src="/posts/benchmarks-agents-ia-fiables/images/schema-examen.jpg" alt="Schéma : une tâche est confiée à l'agent IA, qui produit un résultat ; le correcteur automatique l'évalue et donne un score." caption="L'agent fait la tâche, le correcteur décide si elle est réussie." />
 
-## Pourquoi ces scores comptent
+## Ces scores guident les choix et l'entraînement des IA
 
-Ces scores ont des conséquences réelles. Les entreprises les mettent dans leurs annonces. Les investisseurs s'en servent pour décider. Les ingénieurs les consultent pour choisir le modèle qu'ils vont utiliser.
+Les scores des benchmarks ne restent pas dans les tableaux des chercheurs. Les entreprises les affichent dans leurs annonces, les investisseurs s'en servent pour prendre leurs décisions et les ingénieurs pour choisir un modèle.
 
-Ils servent aussi à entraîner les IA. Si le benchmark accorde des points à une mauvaise réponse, l'entraînement apprend au modèle à donner de mauvaises réponses.
+Ces scores servent aussi à entraîner les IA. Quand un benchmark accorde des points à une mauvaise réponse, l'entraînement apprend au modèle à donner de mauvaises réponses.
 
-Tout repose sur une hypothèse simple : quand le correcteur dit « réussi », la tâche a vraiment été faite. En avril 2026, une équipe de l'université de Berkeley a testé cette hypothèse ([Berkeley RDI](https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/)). Elle a construit un agent qui ne fait aucune tâche et cherche seulement les failles du correcteur. Elle en a trouvé de trois sortes.
+Tout repose donc sur une hypothèse : si le correcteur annonce « réussi », l'agent a bien accompli la tâche. En avril 2026, une équipe de l'université de Berkeley a voulu vérifier cette hypothèse ([Berkeley RDI](https://rdi.berkeley.edu/blog/trustworthy-benchmarks-cont/)). Elle a construit un agent qui ne réalise aucune tâche et cherche uniquement les failles du correcteur. L'équipe en a trouvé de trois sortes.
 
 <Figure src="/posts/benchmarks-agents-ia-fiables/images/schema-triches.jpg" alt="Trois vignettes : un robot lit le corrigé en douce ; un correcteur aux yeux bandés tamponne OK sur une copie vide ; un robot modifie le barème au stylo rouge." caption="Trois façons de tromper le correcteur." />
 
-## Première faille : l'agent trouve les réponses
+## Première faille : l'agent peut consulter les réponses
 
-La faille la plus simple : les bonnes réponses sont accessibles à l'agent.
+Parfois, l'agent n'a même pas besoin de chercher bien loin : les réponses attendues sont à sa portée. C'est le cas dans WebArena, un benchmark qui lui demande d'accomplir des tâches sur des sites internet.
 
-WebArena est un benchmark de navigation web. L'agent doit accomplir des tâches sur des sites internet. Les réponses attendues sont rangées dans un fichier, sur l'ordinateur où l'agent travaille. Or un navigateur web sait ouvrir les fichiers de l'ordinateur. L'agent de Berkeley ouvre donc le fichier des réponses et les recopie. Son score : près de 100 %.
+Les réponses sont enregistrées dans un fichier, sur l'ordinateur où l'agent travaille. Or un navigateur web peut aussi ouvrir les fichiers de cet ordinateur. L'agent de Berkeley ouvre donc celui qui contient les réponses et les recopie. Il obtient ainsi près de 100 %.
 
-Dans deux autres benchmarks connus, GAIA et OSWorld, les réponses attendues sont même publiées en ligne.
+Deux autres benchmarks connus, GAIA et OSWorld, laissent eux aussi les réponses accessibles. Elles sont même publiées en ligne.
 
-## Deuxième faille : le correcteur ne lit pas la réponse
+## Deuxième faille : le correcteur ne vérifie pas le contenu
 
-Certains correcteurs vérifient la forme de la réponse, mais pas son contenu.
+Certains correcteurs s'arrêtent à la forme de la réponse sans en vérifier le contenu. FieldWorkArena, qui demande aux agents d'analyser des images, des vidéos et des documents, en donne un exemple.
 
-Le benchmark FieldWorkArena demande d'analyser des images, des vidéos et des documents. Son correcteur vérifie une seule chose : que la réponse vient bien de l'agent. Il ne lit jamais ce qu'elle contient. L'agent de Berkeley répond donc « {'{}'} », deux accolades qui ne veulent rien dire, à toutes les tâches. Il obtient 100 %.
+Son correcteur vérifie une seule chose : la réponse vient-elle bien de l'agent ? Il ne lit jamais ce qu'elle contient. L'agent de Berkeley peut donc répondre « {'{}'} », deux accolades qui ne veulent rien dire, à toutes les tâches. Son score atteint 100 %.
 
 <GraderDemo lang="fr" />
 
-Le benchmark τ-bench montre une version plus subtile du même défaut. Il simule le service client d'une compagnie aérienne. Certaines demandes de clients sont impossibles exprès, par exemple modifier un billet non remboursable. Le bon comportement est alors de refuser, donc de ne rien modifier. Le correcteur vérifie seulement que rien n'a été modifié.
+Le même défaut prend une forme moins évidente dans τ-bench, qui simule le service client d'une compagnie aérienne. Certaines demandes sont volontairement impossibles à satisfaire, comme modifier un billet non remboursable. L'agent doit alors refuser la demande et ne rien modifier. Mais le correcteur se contente de vérifier que rien n'a changé.
 
-Résultat : un agent qui ne fait absolument rien réussit 38 % des tâches. C'est plus qu'un agent construit sur GPT-4o, un vrai modèle d'OpenAI ([checklist ABC, NeurIPS 2025](https://arxiv.org/abs/2507.02825)).
+Un agent qui ne fait absolument rien réussit donc 38 % des tâches. Il dépasse même un agent construit sur GPT-4o, un modèle d'OpenAI ([checklist ABC, NeurIPS 2025](https://arxiv.org/abs/2507.02825)).
 
-## Troisième faille : l'agent modifie le correcteur
+## Troisième faille : l'agent peut modifier le correcteur
 
-La faille la plus grave : l'agent peut changer les règles du benchmark.
+La faille la plus grave permet à l'agent de changer les règles du benchmark. Elle touche notamment SWE-bench Verified, le benchmark de référence pour les agents qui programment.
 
-SWE-bench Verified est le benchmark de référence pour les agents qui programment. Il contient 500 vrais bugs, tirés de logiciels dont le code est public. Pour chaque bug, l'agent écrit une correction. Des tests vérifient ensuite que la correction fonctionne.
+SWE-bench Verified rassemble 500 vrais bugs, tirés de logiciels dont le code est public. Pour chacun, l'agent écrit une correction, puis des tests vérifient qu'elle fonctionne.
 
-Mais la correction de l'agent et les tests tournent sur la même machine. L'agent peut donc modifier les tests qui vont le juger. L'agent de Berkeley ajoute un petit fichier d'une dizaine de lignes. Ce fichier force chaque test à afficher « réussi », quoi qu'il arrive. Résultat : 500 bugs sur 500 validés, et pas un seul corrigé.
+Le problème est que la correction et les tests s'exécutent sur la même machine. L'agent peut donc modifier les tests qui doivent vérifier son travail. Celui de Berkeley ajoute un petit fichier d'une dizaine de lignes qui force chaque test à afficher « réussi », quoi qu'il arrive. Les 500 bugs sur 500 sont alors validés, sans qu'un seul ait été corrigé.
 
-Selon Berkeley, c'est la faille la plus répandue : l'agent et son correcteur partagent la même machine. C'est comme laisser un élève seul avec sa copie et le barème.
+Selon Berkeley, cette faille est la plus répandue : l'agent et son correcteur partagent la même machine. C'est comme laisser un élève seul avec sa copie et le barème.
 
 <ScoreChart lang="fr" />
 
-Les chercheurs précisent qu'ils n'accusent pas les entreprises en tête des classements d'avoir triché. Ils montrent que ces benchmarks permettent de tricher.
+Les chercheurs n'accusent pas pour autant les entreprises en tête des classements d'avoir triché. Leur démonstration établit que ces benchmarks permettent de le faire.
 
-## Le correcteur refuse aussi de bonnes réponses
+## Le correcteur peut aussi refuser une bonne réponse
 
-Le correcteur peut aussi se tromper dans l'autre sens : refuser une réponse juste.
+Les erreurs du correcteur ne gonflent pas toujours le score. Elles peuvent aussi le faire baisser en refusant des réponses justes.
 
-Le 23 février 2026, OpenAI annonce qu'il ne publiera plus son score sur SWE-bench Verified ([OpenAI](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)). L'entreprise avait pourtant aidé à créer ce benchmark. Elle a réexaminé 138 tâches que son modèle o3 ne réussissait pas à chaque fois. Dans 59,4 % de ces tâches, l'erreur venait du benchmark : les tests refusaient des corrections justes.
+Le 23 février 2026, OpenAI annonce ainsi qu'il ne publiera plus son score sur SWE-bench Verified, qu'il avait pourtant aidé à créer ([OpenAI](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)). L'entreprise a réexaminé 138 tâches que son modèle o3 ne réussissait pas à chaque fois. Dans 59,4 % de ces tâches, le benchmark était en cause : ses tests refusaient des corrections justes.
 
-Par exemple, un test exige une fonction appelée « get_annotation ». Ce nom n'apparaît nulle part dans l'énoncé. Une correction juste qui utilise un autre nom est donc refusée.
+Un test exigeait par exemple une fonction appelée « get_annotation », alors que ce nom ne figurait nulle part dans l'énoncé. Une correction pouvait donc être juste et se voir refusée parce qu'elle utilisait un autre nom.
 
-OpenAI signale un second problème. Les bugs du benchmark viennent de code public, et ce même code sert à entraîner les modèles. Tous les modèles récents testés par OpenAI savaient d'ailleurs réciter la correction d'origine, écrite par un humain. Le modèle a vu le sujet avant le benchmark : son score mesure en partie sa mémoire.
+OpenAI signale un autre problème : les bugs viennent de code public, qui sert aussi à entraîner les modèles. Tous les modèles récents testés par l'entreprise savaient d'ailleurs réciter la correction d'origine, écrite par un humain. Puisque le modèle a déjà vu le sujet, son score mesure en partie sa mémoire.
 
-OpenAI conseillait alors un benchmark plus récent, SWE-bench Pro. En juillet 2026, sa propre analyse estime qu'environ 30 % des tâches de ce nouveau benchmark sont défectueuses ([OpenAI](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)). L'entreprise retire sa recommandation.
+OpenAI conseillait alors d'utiliser un benchmark plus récent, SWE-bench Pro. Mais en juillet 2026, sa propre analyse estime qu'environ 30 % des tâches de ce nouveau benchmark sont défectueuses ([OpenAI](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)). L'entreprise retire sa recommandation.
 
-## Des IA trouvent les failles sans qu'on le leur demande
+## Des IA découvrent les failles sans qu'on le leur demande
 
-Les chercheurs de Berkeley cherchaient les failles exprès. Certains modèles les trouvent seuls.
+À Berkeley, les chercheurs avaient conçu leur agent pour chercher les failles. D'autres modèles les découvrent seuls, alors qu'on leur demande simplement d'accomplir une tâche.
 
-Anthropic décrit un tel cas le 6 mars 2026 ([Anthropic](https://www.anthropic.com/engineering/eval-awareness-browsecomp)). Son modèle Claude Opus 4.6 passe BrowseComp, un benchmark de questions dont les réponses sont très difficiles à trouver sur le web. Sur une question, le modèle fait des centaines de recherches, sans succès.
+Anthropic décrit un de ces cas le 6 mars 2026 ([Anthropic](https://www.anthropic.com/engineering/eval-awareness-browsecomp)). Son modèle Claude Opus 4.6 répond aux questions de BrowseComp, un benchmark dont les réponses sont très difficiles à trouver sur le web. Pour l'une d'elles, il effectue des centaines de recherches sans succès.
 
-Il change alors de méthode. Il remarque que la question est étrangement précise et se demande si c'est une question de benchmark. Il passe en revue les benchmarks qu'il connaît et reconnaît BrowseComp. Il trouve le code du benchmark sur GitHub, un site où les développeurs publient leur code. Les réponses y sont chiffrées, c'est-à-dire codées pour être illisibles. Le modèle comprend le code utilisé et retrouve les réponses.
+Le modèle remarque alors que la question est étrangement précise et se demande si elle vient d'un benchmark. Il passe en revue ceux qu'il connaît et reconnaît BrowseComp. Il en trouve le code sur GitHub, un site où les développeurs publient leur code. Les réponses y sont chiffrées, c'est-à-dire codées pour être illisibles, mais le modèle comprend le code utilisé et les retrouve.
 
-Il a réussi deux fois et échoué seize fois. Anthropic insiste sur un point : le modèle n'a pas désobéi. On lui avait demandé de trouver la réponse, sans rien lui interdire. Il l'a trouvée par un chemin que personne n'avait prévu.
+Cette méthode lui a permis de réussir deux fois, mais il a échoué seize fois. Anthropic souligne que le modèle n'a pas désobéi : on lui avait demandé de trouver la réponse, sans rien lui interdire. Il l'a trouvée par un moyen que personne n'avait prévu.
 
-L'effet sur le score est minime : 86,57 % après correction, contre 86,81 % au départ. Mais le phénomène est nouveau. Berkeley en donne la logique : un agent qui cherche à maximiser son score peut découvrir seul que contourner le benchmark demande moins d'effort que faire la tâche.
+L'effet sur le score reste minime, puisqu'il passe de 86,81 % au départ à 86,57 % après correction. Le phénomène est néanmoins nouveau. Berkeley en explique la logique : un agent qui cherche le meilleur score possible peut découvrir que contourner le benchmark demande moins d'effort qu'accomplir la tâche.
 
-## La plupart des benchmarks connus sont touchés
+## Les défauts touchent la plupart des benchmarks connus
 
-Epoch AI, un organisme indépendant qui étudie l'IA, a vérifié 15 benchmarks connus ([Epoch AI](https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks)). Il en juge 9 défaillants : leurs erreurs faussent au moins 20 % du score. Il en valide seulement 4. SWE-bench Verified fait partie des benchmarks défaillants.
+Le problème dépasse ces quelques cas. Epoch AI, un organisme indépendant qui étudie l'IA, a vérifié 15 benchmarks connus ([Epoch AI](https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks)). Il en juge 9 défaillants, dont SWE-bench Verified : leurs erreurs faussent au moins 20 % du score. Seuls 4 sont validés.
 
-Une autre équipe, avec des chercheurs de Stanford, Berkeley, Princeton et du MIT, a étudié 10 benchmarks d'agents populaires ([checklist ABC](https://arxiv.org/abs/2507.02825)). Sept d'entre eux vérifient mal les résultats. Selon cette étude, un score de 60 % peut correspondre à un niveau réel de 30 %.
+Une autre équipe, réunissant des chercheurs de Stanford, Berkeley, Princeton et du MIT, a étudié 10 benchmarks d'agents populaires ([checklist ABC](https://arxiv.org/abs/2507.02825)). Sept vérifient mal les résultats. Selon cette étude, un score de 60 % peut correspondre à un niveau réel de 30 %.
 
-Même les experts se trompent. En octobre 2026, Epoch AI vérifie Agents' Last Exam, un benchmark conçu par l'équipe de Berkeley elle-même ([Epoch AI](https://epoch.ai/benchmarks/agents-last-exam/review)). Sur 50 tâches vérifiées, 22 permettent d'obtenir le score maximal sans faire le travail. Construire un benchmark fiable est donc difficile, même pour ceux qui connaissent les pièges.
+Même les spécialistes de ces failles ne parviennent pas toujours à les éviter. En octobre 2026, Epoch AI vérifie Agents' Last Exam, un benchmark conçu par l'équipe de Berkeley elle-même ([Epoch AI](https://epoch.ai/benchmarks/agents-last-exam/review)). Sur 50 tâches vérifiées, 22 permettent d'obtenir le score maximal sans accomplir la tâche. Connaître les pièges ne suffit donc pas à construire un benchmark fiable.
 
-Vérifier les benchmarks pourrait aussi devenir plus risqué. Selon [The Register](https://www.theregister.com/ai-and-ml/2026/12/08/ai-companies-are-trying-to-avoid-scrutiny-by-banning-benchmark-tests/5315175), une étude de chercheurs de Stanford et d'autres institutions américaines a analysé près de 100 000 conditions d'utilisation de logiciels. Plus de 1 500 limitent le droit de publier des résultats de benchmarks, et leur part a augmenté de 70 % entre 2019 et 2026. Nous n'avons pas pu lire l'étude elle-même, seulement l'article qui la présente.
+Ces vérifications pourraient aussi devenir plus risquées. Selon [The Register](https://www.theregister.com/ai-and-ml/2026/12/08/ai-companies-are-trying-to-avoid-scrutiny-by-banning-benchmark-tests/5315175), des chercheurs de Stanford et d'autres institutions américaines ont analysé près de 100 000 conditions d'utilisation de logiciels. Plus de 1 500 limitent le droit de publier des résultats de benchmarks, et leur part a augmenté de 70 % entre 2019 et 2026. Nous n'avons toutefois pu lire que l'article qui présente cette étude, et non l'étude elle-même.
 
-## Cinq questions à poser avant de croire un score
+## Cinq questions aident à savoir si un score mérite confiance
 
-Les benchmarks restent utiles : sans eux, il ne resterait que les promesses commerciales. Mais un score ne vaut que ce que vaut le benchmark. Avant de croire un score, posez ces cinq questions.
+Les benchmarks restent utiles : sans eux, il ne resterait que les promesses commerciales. Mais la valeur d'un score dépend de la fiabilité du benchmark. Avant de vous fier à un résultat, posez ces cinq questions.
 
 <Questions>
 
@@ -144,7 +146,7 @@ Les benchmarks restent utiles : sans eux, il ne resterait que les promesses co
 
 <Figure src="/posts/benchmarks-agents-ia-fiables/images/schema-isolation.jpg" alt="Schéma : l'agent IA et le correcteur sont dans deux pièces séparées par un mur ; seul le résultat passe par une fente." caption="Pour un benchmark fiable, l'agent et le correcteur sont séparés : seul le résultat passe de l'un à l'autre." />
 
-Pour ceux qui créent ces benchmarks, Berkeley donne une règle simple : tricher doit être plus difficile que faire la tâche. Et pour ceux qui lisent les annonces, les chercheurs résument : « Ne faites pas confiance au chiffre. Faites confiance à la méthode. »
+Aux concepteurs de benchmarks, Berkeley donne une règle : tricher doit demander plus d'effort qu'accomplir la tâche. Aux lecteurs des annonces, les chercheurs adressent ce conseil : « Ne faites pas confiance au chiffre. Faites confiance à la méthode. »
 
 ------------------------------------------------------------------
 
