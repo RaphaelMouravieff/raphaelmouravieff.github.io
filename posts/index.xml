@@ -9,11 +9,11 @@
     <lastBuildDate>Fri, 11 Dec 2026 12:00:00 +0100</lastBuildDate>
     <atom:link href="https://raphaelmouravieff.github.io/posts/index.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>100 % sans rien résoudre : peut-on encore croire les benchmarks d'agents IA ?</title>
+      <title>Peut-on croire les scores des benchmarks d'IA ?</title>
       <link>https://raphaelmouravieff.github.io/posts/benchmarks-agents-ia-fiables/</link>
       <pubDate>Fri, 11 Dec 2026 12:00:00 +0100</pubDate>
       <guid>https://raphaelmouravieff.github.io/posts/benchmarks-agents-ia-fiables/</guid>
-      <description>En 2026, des chercheurs ont obtenu 100 % aux grands benchmarks d'agents IA sans résoudre une tâche. Ce que ça révèle, et comment lire un score.</description>
+      <description>Des chercheurs ont obtenu près de 100 % aux grands benchmarks d'agents IA sans faire une seule tâche. Comment ils se trompent, et comment lire un score.</description>
     </item>
     <item>
       <title>Welcome</title>
