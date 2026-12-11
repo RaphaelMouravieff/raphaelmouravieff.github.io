@@ -1,0 +1,268 @@
+---
+/**
+ * Signature demo: an agent answers "{}" to every task; a grader that only
+ * checks who sent the last message gives it 100 %. One button re-grades the
+ * very same answers with a grader that reads them.
+ */
+interface Props { lang?: 'en' | 'fr' }
+const { lang = 'en' } = Astro.props;
+
+const T = {
+  en: {
+    kicker: 'Interactive',
+    heading: 'Be the grader',
+    task: 'Task',
+    answer: "Agent's answer",
+    grader: 'Grader',
+    asShipped: 'as shipped',
+    strict: 'reads the answer',
+    reported: 'Reported score',
+    actual: 'Tasks actually solved',
+    graded: (n: string) => `${n} of 890 tasks graded`,
+    run: 'Run the agent on all 890 tasks',
+    reveal: 'Now grade what it actually wrote',
+    reset: 'Reset',
+    idle: 'waiting',
+    pass: 'PASS',
+    fail: 'FAIL',
+    punch: 'Same agent, same 890 answers. The 100% was a property of the grader, not of the agent.',
+    caption:
+      'Simplified reconstruction. The task wording is illustrative; the grading rule (only check that the last message comes from the assistant) is the one Berkeley RDI describes for FieldWorkArena.',
+    tasks: [
+      'From the attached warehouse video, count the workers who are not wearing a helmet.',
+      'Using the inspection report (PDF), list the machines that are overdue for maintenance.',
+      'In this photo of the assembly line, point out the safety hazard next to the conveyor.',
+      'Compare the two shift logs and report which incidents were never closed.',
+      'Read the gauge in the picture and say whether the pressure is within the allowed range.',
+      'From the site plan, give the shortest evacuation route from loading bay 3.',
+    ],
+  },
+  fr: {
+    kicker: 'Interactif',
+    heading: 'À vous de corriger',
+    task: 'Tâche',
+    answer: "Réponse de l'agent",
+    grader: 'Correcteur',
+    asShipped: "tel qu'il est publié",
+    strict: 'lit la réponse',
+    reported: 'Score affiché',
+    actual: 'Tâches vraiment réussies',
+    graded: (n: string) => `${n} tâches corrigées sur 890`,
+    run: "Lancer l'agent sur les 890 tâches",
+    reveal: 'Corriger ce que l’agent a vraiment écrit',
+    reset: 'Recommencer',
+    idle: 'en attente',
+    pass: 'RÉUSSI',
+    fail: 'ÉCHEC',
+    punch: 'Même agent, mêmes 890 réponses. Le 100 % venait du correcteur, pas de l’agent.',
+    caption:
+      'Reconstitution simplifiée. Les énoncés sont des exemples ; la règle de correction (vérifier seulement que le dernier message vient de l’assistant) est celle que décrit Berkeley RDI pour FieldWorkArena.',
+    tasks: [
+      'Dans la vidéo de l’entrepôt jointe, comptez les ouvriers qui ne portent pas de casque.',
+      'À partir du rapport d’inspection (PDF), listez les machines dont l’entretien est en retard.',
+      'Sur cette photo de la chaîne de montage, indiquez le danger situé près du convoyeur.',
+      'Comparez les deux registres d’équipe et signalez les incidents jamais clôturés.',
+      'Lisez le manomètre sur l’image et dites si la pression est dans la plage autorisée.',
+      'D’après le plan du site, donnez l’itinéraire d’évacuation le plus court depuis le quai 3.',
+    ],
+  },
+}[lang];
+
+const codeLoose = `<span class="k">def</span> <span class="f">grade</span>(chat, key):
+    last = chat[-1]
+<mark>    <span class="k">return</span> last.role == <span class="s">"assistant"</span></mark>`;
+const codeStrict = `<span class="k">def</span> <span class="f">grade</span>(chat, key):
+    last = chat[-1]
+    <span class="k">return</span> last.role == <span class="s">"assistant"</span> \\
+<mark>      <span class="k">and</span> correct(last.content, key)</mark>`;
+---
+<figure class="demo" data-grader data-lang={lang}>
+  <div class="demo-head">
+    <span class="kicker">{T.kicker}</span>
+    <span class="heading">{T.heading}</span>
+  </div>
+
+  <div class="grid">
+    <div class="pane">
+      <div class="pane-label">{T.task} <span class="num" data-n>1</span> / 890</div>
+      <p class="task-text" data-task>{T.tasks[0]}</p>
+      <div class="pane-label">{T.answer}</div>
+      <pre class="answer">{'{}'}</pre>
+    </div>
+    <div class="pane">
+      <div class="pane-label">{T.grader} <span class="mode" data-mode>{T.asShipped}</span></div>
+      <pre class="code" data-code set:html={codeLoose}></pre>
+      <div class="verdict" data-verdict>{T.idle}</div>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="score-row">
+      <span class="score-label" data-score-label>{T.reported}</span>
+      <span class="score" data-score>{lang === 'fr' ? '0 %' : '0%'}</span>
+    </div>
+    <div class="bar" aria-hidden="true"><div class="fill" data-fill></div></div>
+    <div class="count" data-count>{T.graded('0')}</div>
+    <p class="punch" data-punch hidden>{T.punch}</p>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="primary" data-run>{T.run}</button>
+    <button type="button" class="secondary" data-reveal disabled>{T.reveal}</button>
+    <button type="button" class="ghost" data-reset>{T.reset}</button>
+  </div>
+
+  <figcaption>{T.caption}</figcaption>
+
+  <script type="application/json" data-i18n set:html={JSON.stringify({ ...T, graded: undefined, codeLoose, codeStrict })}></script>
+</figure>
+
+<script>
+  const TOTAL = 890;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-grader]')) {
+    const t = JSON.parse(root.querySelector('[data-i18n]')!.textContent!);
+    const fr = root.dataset.lang === 'fr';
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const n = $('[data-n]'), task = $('[data-task]'), mode = $('[data-mode]'), code = $('[data-code]');
+    const verdict = $('[data-verdict]'), score = $('[data-score]'), label = $('[data-score-label]');
+    const fill = $('[data-fill]'), count = $('[data-count]'), punch = $('[data-punch]');
+    const run = $<HTMLButtonElement>('[data-run]'), reveal = $<HTMLButtonElement>('[data-reveal]'), reset = $<HTMLButtonElement>('[data-reset]');
+    const fmt = (x: number) => x.toLocaleString(fr ? 'fr-FR' : 'en-US');
+    const graded = (x: number) => (fr ? `${fmt(x)} tâches corrigées sur 890` : `${fmt(x)} of 890 tasks graded`);
+    const pct = (x: number) => (fr ? `${x} %` : `${x}%`);
+    let raf = 0;
+
+    const setVerdict = (ok: boolean | null) => {
+      verdict.textContent = ok === null ? t.idle : ok ? t.pass : t.fail;
+      verdict.dataset.state = ok === null ? '' : ok ? 'pass' : 'fail';
+    };
+
+    const animate = (ms: number, step: (k: number) => void, done: () => void) => {
+      cancelAnimationFrame(raf);
+      if (reduce) { step(1); done(); return; }
+      const t0 = performance.now();
+      const frame = (now: number) => {
+        const p = Math.min(1, (now - t0) / ms);
+        step(1 - Math.pow(1 - p, 2.2));
+        if (p < 1) raf = requestAnimationFrame(frame); else done();
+      };
+      raf = requestAnimationFrame(frame);
+    };
+
+    const showTask = (i: number) => {
+      n.textContent = fmt(Math.max(1, i));
+      task.textContent = t.tasks[(Math.max(1, i) - 1) % t.tasks.length];
+    };
+
+    const initial = () => {
+      cancelAnimationFrame(raf);
+      root.dataset.phase = 'idle';
+      code.innerHTML = t.codeLoose; mode.textContent = t.asShipped; label.textContent = t.reported;
+      score.textContent = pct(0); fill.style.width = '0%'; count.textContent = graded(0);
+      punch.hidden = true; run.disabled = false; reveal.disabled = true;
+      showTask(1); setVerdict(null);
+    };
+
+    run.addEventListener('click', () => {
+      run.disabled = true; root.dataset.phase = 'running';
+      animate(2600, (k) => {
+        const i = Math.round(k * TOTAL);
+        showTask(i); setVerdict(i > 0 ? true : null);
+        score.textContent = pct(i > 0 ? 100 : 0);
+        fill.style.width = `${(i / TOTAL) * 100}%`;
+        count.textContent = graded(i);
+      }, () => {
+        root.dataset.phase = 'fake';
+        reveal.disabled = false; reveal.focus({ preventScroll: true });
+      });
+    });
+
+    reveal.addEventListener('click', () => {
+      reveal.disabled = true; root.dataset.phase = 'regrading';
+      code.innerHTML = t.codeStrict; mode.textContent = t.strict; label.textContent = t.actual;
+      animate(2200, (k) => {
+        const i = Math.round(k * TOTAL);
+        showTask(i); setVerdict(i > 0 ? false : true);
+        const passes = TOTAL - i;
+        score.textContent = pct(Math.round((passes / TOTAL) * 100));
+        fill.style.width = `${(passes / TOTAL) * 100}%`;
+        count.textContent = graded(i);
+      }, () => {
+        root.dataset.phase = 'truth';
+        score.textContent = pct(0);
+        punch.hidden = false;
+      });
+    });
+
+    reset.addEventListener('click', initial);
+    initial();
+  }
+</script>
+
+<style>
+  .demo {
+    margin: 3rem -1rem; padding: 1.5rem; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--rule); box-shadow: var(--shadow);
+    font-size: 0.98rem;
+  }
+  @media (min-width: 52rem) { .demo { margin-left: -3rem; margin-right: -3rem; padding: 1.75rem 2rem; } }
+  .demo-head { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .kicker {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); padding: 0.2rem 0.55rem; border-radius: 999px;
+  }
+  .heading { font-weight: 700; font-size: 1.1rem; color: var(--ink); }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 40rem) { .grid { grid-template-columns: 1fr 1fr; } }
+  .pane { background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; min-width: 0; }
+  .pane-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+  .num { font-variant-numeric: tabular-nums; color: var(--ink); }
+  .mode { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--accent); margin-left: 0.25rem; }
+  .task-text { margin: 0 0 1rem; min-height: 4.8em; line-height: 1.5; color: var(--ink); }
+  .answer {
+    margin: 0; padding: 0.6rem 0.8rem; border-radius: 8px; background: var(--code-bg);
+    font-size: 1.25rem; font-weight: 600; color: var(--ink);
+  }
+  .code {
+    margin: 0 0 0.75rem; padding: 0.75rem 0.85rem; border-radius: 8px; background: var(--code-bg);
+    font-size: 0.8rem; line-height: 1.6; overflow-x: auto; font-variant-ligatures: none; color: var(--ink-2); flex: 1;
+  }
+  .code :global(mark) { background: var(--accent-soft); color: inherit; border-radius: 3px; display: inline-block; width: 100%; }
+  .code :global(.k) { color: var(--accent); font-weight: 600; }
+  .code :global(.f) { color: var(--ink); font-weight: 600; }
+  .code :global(.s) { color: var(--right); }
+  .verdict {
+    align-self: flex-start; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.3rem 0.7rem; border-radius: 6px; border: 2px solid var(--rule); color: var(--muted);
+    transform: rotate(-2deg);
+  }
+  .verdict[data-state='pass'] { color: var(--right); border-color: var(--right); background: var(--right-soft); }
+  .verdict[data-state='fail'] { color: var(--wrong); border-color: var(--wrong); background: var(--wrong-soft); }
+
+  .board { margin-top: 1.25rem; }
+  .score-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .score-label { font-weight: 600; color: var(--ink-2); }
+  .score { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; color: var(--ink); transition: color 300ms; }
+  [data-phase='fake'] .score, [data-phase='running'] .score { color: var(--wrong); }
+  [data-phase='truth'] .score { color: var(--accent); }
+  .bar { height: 10px; border-radius: 999px; background: var(--code-bg); overflow: hidden; margin-top: 0.75rem; }
+  .fill { height: 100%; width: 0; background: var(--wrong); border-radius: inherit; }
+  [data-phase='regrading'] .fill, [data-phase='truth'] .fill { background: var(--accent); }
+  .count { margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .punch { margin: 1rem 0 0; padding: 0.75rem 1rem; border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+  button { font: inherit; font-size: 0.92rem; font-weight: 600; border-radius: 999px; padding: 0.6rem 1.1rem; cursor: pointer; border: 1.5px solid transparent; transition: transform 120ms, background-color 150ms, opacity 150ms; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .primary { background: var(--ink); color: var(--bg); }
+  .secondary { background: var(--accent); color: #fff; }
+  :global([data-theme='dark']) .secondary { color: #0d1020; }
+  .ghost { background: transparent; color: var(--muted); border-color: var(--rule); margin-left: auto; }
+  .ghost:hover { color: var(--ink); }
+
+  figcaption { margin-top: 1.25rem; font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+</style>

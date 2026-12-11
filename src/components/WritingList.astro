@@ -1,0 +1,30 @@
+---
+import type { WritingItem } from '../data/writing';
+import { ym } from '../data/writing';
+interface Props { items: WritingItem[] }
+const { items } = Astro.props;
+---
+<ul class="writing">
+  {items.map((w) => (
+    <li>
+      <time datetime={w.date.toISOString().slice(0, 10)}>{ym(w.date)}</time>
+      <span class="t">
+        <a href={w.href}>{w.title}</a>
+        {w.fr && <a class="chip" href={w.fr} hreflang="fr" lang="fr" title="Lire en français">fr</a>}
+      </span>
+    </li>
+  ))}
+</ul>
+<style>
+  .writing { list-style: none; margin: 0; padding: 0; }
+  .writing li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: 0.4rem 0; align-items: baseline; }
+  time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+  .t a:first-child { color: var(--ink); }
+  .t a:first-child:hover { color: var(--accent); text-decoration: none; }
+  .chip {
+    margin-left: 0.5rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 0.05rem 0.45rem; vertical-align: 0.1em;
+  }
+  .chip:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
+  @media (max-width: 30rem) { .writing li { grid-template-columns: 1fr; gap: 0; } }
+</style>

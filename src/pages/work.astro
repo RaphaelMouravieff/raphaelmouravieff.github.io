@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Rows from '../components/Rows.astro';
+import { SELECTED_WORK, PUBLICATIONS } from '../data/site';
+---
+<Base title="Work · Raphaël Mouravieff" description="Tools, audits and publications by Raphaël Mouravieff on LLM agents over structured data and agent evaluation (ACL 2024, Findings of ACL 2025).">
+  <main class="wrap page">
+    <h1>Work</h1>
+    <p class="lede">
+      Everything here is about one question: can you trust what an LLM agent tells you about your data?
+      For the long version, read the <a href="/research/llm-agents-structured-data/">research overview</a>.
+    </p>
+
+    <h2 class="label">projects</h2>
+    <Rows>
+      {SELECTED_WORK.filter((w) => !w.tag.startsWith('acl')).map((w) => (
+        <li>
+          <div class="row"><a class="strong" href={w.href}>{w.title}</a><span class="when">{w.tag}</span></div>
+          <div class="meta">{w.blurb}</div>
+        </li>
+      ))}
+    </Rows>
+
+    <h2 class="label">publications</h2>
+    <Rows>
+      {PUBLICATIONS.map((p) => (
+        <li>
+          <div class="row"><span class="strong">{p.title}</span><span class="when">{p.year}</span></div>
+          <div class="meta">{p.authors} · {p.venue}</div>
+          {p.links.length > 0 && <div class="links">{p.links.map((l) => <a href={l.href}>{l.label}</a>)}</div>}
+        </li>
+      ))}
+    </Rows>
+  </main>
+</Base>
+<style>
+  .page { padding-top: 3.5rem; }
+  h1 { font-family: var(--font-serif); font-weight: 450; font-size: 2.6rem; letter-spacing: -0.02em; margin: 0 0 1rem; line-height: 1.1; }
+  .lede { font-size: 1.08rem; color: var(--ink-2); line-height: 1.65; margin: 0; }
+</style>

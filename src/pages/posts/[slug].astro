@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from 'astro:content';
+import Post from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', (p) => !p.data.draft && p.data.lang === 'en');
+  return posts.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const words = (entry.body ?? '').replace(/<[^>]+>|\{[^}]*\}|[#*_`>\[\]()]/g, ' ').split(/\s+/).filter(Boolean).length;
+---
+<Post
+  title={d.title} description={d.description} date={d.date} updated={d.updated} lang="en"
+  url={`/posts/${d.slug}/`} translationUrl={d.translation ? `/fr/posts/${d.translation}/` : undefined}
+  image={d.image} imageAlt={d.imageAlt} tags={d.tags} about={d.about} citations={d.citations}
+  headings={headings} words={words}
+>
+  <Content />
+</Post>

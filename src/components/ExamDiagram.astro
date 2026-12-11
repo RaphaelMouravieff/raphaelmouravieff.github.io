@@ -1,0 +1,37 @@
+---
+interface Props { caption?: string }
+const { caption } = Astro.props;
+const steps = [
+  { k: 'task', t: 'Task' },
+  { k: 'agent', t: 'AI agent' },
+  { k: 'out', t: 'Output' },
+  { k: 'grader', t: 'Grader' },
+  { k: 'score', t: 'Score' },
+];
+---
+<figure class="flow" role="img" aria-label="Diagram: a task goes to the AI agent, which produces an output; an automatic grader checks it and returns a score.">
+  <ol>
+    {steps.map((s, i) => (
+      <li class={s.k}>
+        <span class="box">{s.t}</span>
+        {i < steps.length - 1 && <span class="arrow" aria-hidden="true">→</span>}
+      </li>
+    ))}
+  </ol>
+  <p class="note"><span>everything rests on this box</span></p>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+  .flow { margin: 2.5rem 0; padding: 2rem 1rem 1.25rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow); }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 0; }
+  li { display: flex; align-items: center; }
+  .box { display: inline-block; padding: 0.6rem 0.9rem; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--bg); font-weight: 600; font-size: 0.95rem; color: var(--ink); }
+  .agent .box { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+  .grader .box { background: var(--wrong-soft); border: 2px solid var(--wrong); color: var(--wrong); box-shadow: 0 0 0 5px var(--wrong-soft); }
+  .score .box { font-variant-numeric: tabular-nums; }
+  .arrow { color: var(--muted); padding: 0 0.5rem; font-size: 1.1rem; }
+  .note { margin: 1rem 0 0; text-align: center; font-size: 0.85rem; color: var(--wrong); font-weight: 600; }
+  .note span::before { content: '↑ '; }
+  figcaption { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 0.92rem; }
+  @media (min-width: 40rem) { .note { padding-left: 9.5rem; } }
+</style>

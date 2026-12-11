@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { ym } from '../../data/writing';
+const posts = (await getCollection('posts', (p) => !p.data.draft && p.data.lang === 'fr')).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base title="Articles en français · Raphaël Mouravieff" description="Les articles de Raphaël Mouravieff traduits en français : agents IA, benchmarks, évaluation." lang="fr" alternates={[{ lang: 'fr', href: '/fr/' }, { lang: 'en', href: '/writing/' }]}>
+  <main class="wrap page">
+    <h1>En français</h1>
+    <p class="lede">J'écris d'abord en anglais. Les articles qui comptent le plus sont traduits ici. <a href="/" hreflang="en">Le reste du site est en anglais.</a></p>
+    <h2 class="label">articles</h2>
+    <ul class="writing">
+      {posts.map((p) => (
+        <li><time datetime={p.data.date.toISOString().slice(0, 10)}>{ym(p.data.date)}</time><a href={`/fr/posts/${p.data.slug}/`}>{p.data.title}</a></li>
+      ))}
+    </ul>
+  </main>
+</Base>
+<style>
+  .page { padding-top: 3.5rem; }
+  h1 { font-family: var(--font-serif); font-weight: 450; font-size: 2.6rem; letter-spacing: -0.02em; margin: 0 0 1rem; line-height: 1.1; }
+  .lede { font-size: 1.08rem; color: var(--ink-2); line-height: 1.65; margin: 0; }
+  .writing { list-style: none; margin: 0; padding: 0; }
+  .writing li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: 0.4rem 0; }
+  time { color: var(--muted); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  .writing a { color: var(--ink); }
+  .writing a:hover { color: var(--accent); text-decoration: none; }
+</style>

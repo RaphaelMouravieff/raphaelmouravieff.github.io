@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import WritingList from '../components/WritingList.astro';
+import { SITE, SELECTED_WORK } from '../data/site';
+import { englishWriting } from '../data/writing';
+import jsonld from '../data/jsonld-home.json';
+
+const writing = (await englishWriting()).slice(0, 6);
+---
+<Base title="Raphaël Mouravieff · LLM agents over structured data" ogType="profile" jsonld={jsonld}>
+  <main class="wrap home">
+    <p class="tagline">{SITE.tagline}</p>
+    <h1>Hi, I'm <em>Raphaël</em>.</h1>
+    <p class="intro">
+      I build and evaluate LLM agents that answer questions from company data: tables, SQL databases, BI models.
+      Mostly, I try to find out when they are confidently wrong, and how to catch it before anyone acts on the number.
+      I'm a research scientist at Polynom in Paris, after a PhD on table question answering at Sorbonne University.
+      Here is my <a href="/work/">work</a>, some <a href="/writing/">writing</a>, and a bit <a href="/about/">about me</a>.
+    </p>
+
+    <section aria-labelledby="work-h">
+      <h2 class="label" id="work-h">selected work <a href="/work/">all of it</a></h2>
+      <ul class="work">
+        {SELECTED_WORK.map((w) => (
+          <li>
+            <a href={w.href}>
+              <span class="tag">{w.tag}</span>
+              <span class="body">
+                <span class="title">{w.title}</span>
+                <span class="blurb">{w.blurb}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="writing-h">
+      <h2 class="label" id="writing-h">writing <a href="/writing/">everything</a></h2>
+      <WritingList items={writing} />
+    </section>
+
+    <p class="touch">
+      Building agents on top of company data? I'm always happy to compare notes:{' '}
+      <a href={SITE.linkedin}>get in touch</a>.
+    </p>
+  </main>
+</Base>
+
+<style>
+  .home { padding-top: 4.5rem; }
+  .tagline { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.75rem; letter-spacing: 0.01em; }
+  h1 {
+    font-family: var(--font-serif); font-weight: 450; font-size: clamp(2.6rem, 7vw, 3.6rem);
+    line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 1.5rem;
+  }
+  h1 em { font-style: italic; color: var(--accent); font-weight: 400; }
+  .intro { font-size: 1.15rem; line-height: 1.65; color: var(--ink-2); margin: 0; max-width: 38rem; }
+  .intro a { font-weight: 500; }
+
+  .work { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+  .work a {
+    display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: baseline;
+    padding: 0.7rem 0.85rem; margin: 0 -0.85rem; border-radius: 10px; color: inherit;
+    transition: background-color 150ms;
+  }
+  .work a:hover { background: var(--accent-soft); text-decoration: none; }
+  .work a:hover .title { color: var(--accent); }
+  .tag { font-size: 0.8rem; color: var(--muted); font-variant: all-small-caps; letter-spacing: 0.04em; font-size: 0.95rem; }
+  .body { display: flex; flex-direction: column; gap: 0.15rem; }
+  .title { font-weight: 600; color: var(--ink); transition: color 150ms; }
+  .blurb { color: var(--muted); font-size: 0.96rem; line-height: 1.5; }
+
+  .touch { margin: 4rem 0 0; color: var(--muted); font-size: 0.95rem; }
+  @media (max-width: 30rem) {
+    .work a { grid-template-columns: 1fr; gap: 0.1rem; }
+  }
+</style>

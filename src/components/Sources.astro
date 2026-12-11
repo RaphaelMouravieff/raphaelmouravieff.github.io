@@ -1,0 +1,16 @@
+---
+interface Props { title?: string }
+const { title = 'Sources' } = Astro.props;
+---
+<section class="sources" aria-label={title}>
+  <h2 id="sources">{title}</h2>
+  <slot />
+</section>
+<style>
+  .sources { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-size: 0.9rem; line-height: 1.55; color: var(--muted); }
+  .sources h2 { font-size: 0.85rem !important; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted) !important; margin: 0 0 1rem !important; }
+  .sources :global(ul) { padding-left: 1.1rem; margin: 0; }
+  .sources :global(li) { margin: 0 0 0.5rem; word-break: break-word; }
+  .sources :global(a) { font-weight: 400; }
+  .sources :global(p) { font-size: 0.9rem; font-style: italic; margin-top: 1.5rem; }
+</style>

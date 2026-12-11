@@ -1,0 +1,16 @@
+---
+interface Props { src: string; alt: string; caption?: string; width?: number; height?: number; eager?: boolean; wide?: boolean }
+const { src, alt, caption, width = 1600, height = 900, eager = false, wide = false } = Astro.props;
+---
+<figure class:list={['fig', { wide }]}>
+  <img src={src} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  {caption && <figcaption>{caption}</figcaption>}
+  <slot />
+</figure>
+<style>
+  .fig { margin: 2.5rem 0; }
+  .fig img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--rule); }
+  :global([data-theme='dark']) .fig img { filter: brightness(0.92); }
+  figcaption { margin-top: 0.75rem; text-align: center; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+  @media (min-width: 52rem) { .wide { margin-left: -3rem; margin-right: -3rem; } }
+</style>

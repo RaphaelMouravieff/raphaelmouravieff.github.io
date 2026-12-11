@@ -1,0 +1,29 @@
+---
+import { SITE } from '../data/site';
+interface Props { lang: 'en' | 'fr' }
+const fr = Astro.props.lang === 'fr';
+---
+<aside class="author" aria-label={fr ? "L'auteur" : 'About the author'}>
+  <img src="/profile.jpg" alt="" width="64" height="64" loading="lazy" />
+  <div>
+    <p class="name"><a href="/about/">Raphaël Mouravieff</a></p>
+    <p class="bio">
+      {fr
+        ? "Docteur en traitement automatique des langues (Sorbonne Université), chercheur chez Polynom à Paris. Je travaille sur les agents LLM qui interrogent des données structurées, et sur la façon de vérifier ce qu'ils répondent."
+        : "PhD in NLP (Sorbonne University), research scientist at Polynom in Paris. I work on LLM agents that query structured data, and on checking what they say."}
+    </p>
+    <p class="links">
+      <a href={SITE.linkedin}>LinkedIn</a>
+      <a href="/index.xml">RSS</a>
+      <a href={fr ? '/fr/' : '/writing/'}>{fr ? 'Autres articles' : 'More writing'}</a>
+    </p>
+  </div>
+</aside>
+<style>
+  .author { display: flex; gap: 1.1rem; align-items: flex-start; margin-top: 3.5rem; padding: 1.4rem 1.5rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; }
+  img { width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover; flex: none; }
+  p { margin: 0; }
+  .name a { font-weight: 700; color: var(--ink); }
+  .bio { color: var(--muted); font-size: 0.95rem; line-height: 1.55; margin: 0.25rem 0 0.5rem; }
+  .links { display: flex; gap: 1rem; font-size: 0.9rem; font-weight: 500; }
+</style>
