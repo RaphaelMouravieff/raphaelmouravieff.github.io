@@ -85,11 +85,7 @@ const alternates = p.translationUrl
         <h1>{p.title}</h1>
         <p class="dek">{p.description}</p>
         <p class="meta">
-          <a href={fr ? '/fr/' : '/about/'}>Raphaël Mouravieff</a>
-          <span aria-hidden="true">·</span>
           <time datetime={iso}>{dateStr}</time>
-          <span aria-hidden="true">·</span>
-          <span>{minutes} {fr ? 'min de lecture' : 'min read'}</span>
           {p.translationUrl && (
             <>
               <span aria-hidden="true">·</span>
