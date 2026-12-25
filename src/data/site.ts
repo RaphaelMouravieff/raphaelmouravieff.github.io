@@ -5,6 +5,8 @@ export const SITE = {
   description:
     'Raphaël Mouravieff, PhD in NLP (Sorbonne University, 2025). Research on LLM agents over structured data (tables, SQL) and agent evaluation. Publications at ACL 2024 and Findings of ACL 2025.',
   linkedin: 'https://www.linkedin.com/in/raphael-mouravieff-ai-machine-learning/',
+  /** GoatCounter site code (<code>.goatcounter.com). Empty = no page counter. */
+  goatcounter: 'raphaelmouravieff',
 };
 
 export const CONTACTS = [

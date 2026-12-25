@@ -80,5 +80,8 @@ const ogImage = image ? new URL(image, canonical).href : undefined;
   <div class="wrap">
     <Footer lang={lang} />
   </div>
+  {SITE.goatcounter && (
+    <script is:inline async src="https://gc.zgo.at/count.js" data-goatcounter={`https://${SITE.goatcounter}.goatcounter.com/count`}></script>
+  )}
 </body>
 </html>
